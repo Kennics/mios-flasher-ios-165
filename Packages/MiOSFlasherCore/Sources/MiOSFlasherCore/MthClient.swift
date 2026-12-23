@@ -107,7 +107,7 @@ public final class MthClient {
                      timeout: TimeInterval? = nil) throws -> [UInt8] {
         let reqId = nextReqId()
         let packet = buildPacket(op: op, slot: slot, reqId: reqId, offset: offset, length: length, crc32: crc32, payload: payload)
-        let effectiveTimeout = timeout ?? (MthHeader.isFlashOp(op.rawValue) ? 14.0 : 3.0)
+        let effectiveTimeout = timeout ?? (MthHeader.isFlashOp(op.rawValue) ? 20.0 : 3.0)
         // 通道负责丢弃不匹配包并在截止时间内重试（UDP 5 次 / TCP 排空错位帧），
         // 与 Android 的 udpExchangeWithReqId 行为一致；这里不再整体重发，
         // 否则会在车机已处理请求时制造重复包并加剧流错位。

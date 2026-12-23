@@ -159,6 +159,18 @@ final class ResilienceTests: XCTestCase {
         XCTAssertEqual(channel.exchanges, 1, "只应发送一次请求")
         XCTAssertEqual(channel.reads, 2, "应先读到残留包，再读到本次应答")
     }
+
+    /// v1.6.5 起固件新增 status=8 (ENOSPC) 与 status=9 (ENOMEM)，
+    /// 与 2/3/6/7 同属致命上传策略错误，必须中止而非盲目重试。
+    func testMthStatus165AddsNoSpaceAndNoMem() {
+        XCTAssertEqual(MthStatus(rawValue: 8), .noSpace)
+        XCTAssertEqual(MthStatus(rawValue: 9), .noMem)
+        XCTAssertTrue(MthStatus.noSpace.isFatal)
+        XCTAssertTrue(MthStatus.noMem.isFatal)
+        XCTAssertFalse(MthStatus.noSpace.message.isEmpty)
+        XCTAssertFalse(MthStatus.noMem.message.isEmpty)
+        XCTAssertFalse(MthStatus(rawValue: 4)!.isFatal, "status=4 仍保持可重试")
+    }
 }
 
 /// 模拟车机在流中插入一个「上一个请求的应答」。

@@ -1,10 +1,10 @@
 # MIOS Flasher · iOS（九号 TFT 2.5.15「米系」仪表固件 / 主题刷写器）
 
-把 Android 版 `miosflasher_v1.6.3.apk`（`com.mios.flasher`，来自 [ninebot-tft-miui-firmware](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware)）**完整逆向后重写为 Swift/SwiftUI 的 iOS 实现**，协议层与 Android 原实现逐字节一致，由 GitHub Actions 云端编译产出**未签名 IPA**。
+把 Android 版 `miosflasher_v1.6.5.apk`（`com.mios.flasher`，来自 [ninebot-tft-miui-firmware](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware)）**完整逆向后重写为 Swift/SwiftUI 的 iOS 实现**，协议层与 Android 原实现逐字节一致，由 GitHub Actions 云端编译产出**未签名 IPA**。
 
 > 只用于自己车辆仪表的固件升级与主题维护。刷机有风险，请确认 TFT 版本为 **2.5.15（0x025F）** 再操作。
 >
-> **Git 历史中不包含第三方固件包与主题包**（云端构建时会从上游 v1.6.3 Release 临时下载并打进入 IPA）（`mios-tft.bin`、原厂回滚包、`xiaomi_os.ntm`、`eva_system01.ntm` 等均已移除且不进入 Git 历史），请自行从官方 APK / Release 提取后通过 App 的「导入本地固件 / 本地主题」加载，或自行放入 `App/Resources/` 本地构建。
+> **Git 历史中不包含第三方固件包与主题包**（云端构建时会从上游 v1.6.5 Release 临时下载并打进入 IPA）（`mios-tft.bin`、原厂回滚包、`xiaomi_os.ntm`、`eva_system01.ntm` 等均已移除且不进入 Git 历史），请自行从官方 APK / Release 提取后通过 App 的「导入本地固件 / 本地主题」加载，或自行放入 `App/Resources/` 本地构建。
 
 ---
 
@@ -173,9 +173,9 @@ swift test
 
 ---
 
-## 7. 同步上游更新（上游仓库已到 v1.6.3）
+## 7. 同步上游更新（上游仓库已到 v1.6.5）
 
-上游每发一版，按下面四步同步即可，本仓库已按此流程对齐到 **v1.6.3**：
+上游每发一版，按下面四步同步即可，本仓库已按此流程对齐到 **v1.6.5**：
 
 1. **拉新包**：`gh release download <tag> --repo ampm801031-ux/ninebot-tft-miui-firmware`，拿到新 APK 与新资产。
 2. **判协议是否变了**：`jadx -d src --no-res <apk>`，与上一版反编译结果比对
@@ -184,6 +184,20 @@ swift test
    （jadx 偶尔会把某些方法判为"Method not decompiled"，那是反编译失败不是改动，用 `--fallback` 或比对字面量/常量确认。）
 3. **换本地内置资源（可选）**：`unzip -p <apk> assets/xxx > App/Resources/xxx`，并更新 `AppModel.miosAsset` 的 `expectedSize` / `expectedSha256` 与界面版本文案。`App/Resources/*.bin|*.ntm` 已被 `.gitignore` 忽略，只留在本地，不要提交。
 4. **验证 + 云编译**：`swift test`（核心层）→ 推送 → 等 macos-15 Actions → `gh release upload` 更新资产。
+
+### v1.6.5 同步记录（2026-12-23）
+
+| 项目 | v1.6.3 | v1.6.5 |
+| --- | --- | --- |
+| `mios-tft.bin` | 4,162,727 B / `8aaac709…` | **4,165,222 B / `7a0cba32…`** |
+| `xiaomi_os.ntm` | 886,664 B / `a2c3bc11…` | **833,952 B / `73e8eac8…`** |
+| `eva_system01.ntm` | 463,316 B / `9014288d…` | **473,620 B / `e80ea5e6…`** |
+| `bmw_id8.ntm` | 950,664 B / `d0bfc31a…` | **961,528 B / `ba476951…`** |
+| `ktm_track_big.ntm` | 482,000 B / `de5bf4ad…` | **495,280 B / `422d723a…`** |
+| 协议层（BLE / Encryption2 / OTA / NTM1 校验） | — | **既有传输协议零改动，新增超时与错误码已移植**：`ThemeUploadClient` 新增超时 `RPC_FLASH_TIMEOUT_MS` 14s→20s、`UDP_FLASH_ATTEMPT_TIMEOUT_MS` 2.8s→4.0s，iOS 侧 `MthClient` / `UdpRpcChannel` 同步；新增 `MTH_ERR_NOSPC(8)` / `MTH_ERR_NOMEM(9)` 致命错误码，`MthStatus` 补齐并加回归测试。Android 新增的 `FS_STAT(48)` / `FS_LIST(49)` / `FS_DELETE(50)` 为固件 `/data` 文件管理专属操作，iOS 无对应 UI，不影响主题上传/切换/删除 |
+| 上游新增 | — | 固件级全屏主题管理列表页、四套主题全部重新编译升级、TCS 档位显示修复、大主题切换内存竞争修复、CRC32 加速；iOS 侧四套主题标题与校验值同步更新 |
+
+> 升级提醒：本版四套 `.ntm` 全部更新，新版不会自动覆盖启用中的旧槽位，上传前先切回内置或删除旧槽位。
 
 ### v1.6.3 同步记录（2026-12-22）
 

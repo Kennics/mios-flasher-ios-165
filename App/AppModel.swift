@@ -29,7 +29,7 @@ enum FirmwareChoice: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .mios: return "mios-tft v1.6.3（米系主题）"
+        case .mios: return "mios-tft v1.6.5（米系主题）"
         case .stock: return "原厂 2.5.15 回滚包"
         case .custom: return "本地自定义固件"
         }
@@ -37,7 +37,7 @@ enum FirmwareChoice: String, CaseIterable, Identifiable {
 
     var shortTitle: String {
         switch self {
-        case .mios: return "米系 v1.6.3"
+        case .mios: return "米系 v1.6.5"
         case .stock: return "原厂回滚"
         case .custom: return "自定义"
         }
@@ -60,10 +60,10 @@ enum BuiltinTheme: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .xiaomi: return "小米澎湃 OS · 光域"
-        case .eva: return "EVA 战术蜂窝"
+        case .xiaomi: return "小米 HyperOS"
+        case .eva: return "EVA 战术"
         case .bmw: return "BMW iDrive 8"
-        case .ktm: return "KTM 赛道·大数字"
+        case .ktm: return "KTM 赛道 大数字"
         }
     }
 
@@ -136,8 +136,8 @@ final class AppModel: ObservableObject {
     private var flashToken: CancelToken?
 
     static let miosAsset = FirmwareAsset(resourceName: "mios-tft",
-                                         expectedSize: 4_162_727,
-                                         expectedSha256: "8aaac7090f0c785706a96bac9c4d962c7eaa532520f1912975cf80536a6dd65b")
+                                         expectedSize: 4_165_222,
+                                         expectedSha256: "7a0cba320f928dc5d0cdc5b36ca7c8ef03cbc5890dc847d625c4c6dfd9bfa3ed")
     static let stockAsset = FirmwareAsset(resourceName: "Stock_TFT_2.5.15_FullAB_Rollback",
                                           expectedSize: 3_995_664,
                                           expectedSha256: "5e1ad2ce64c94f03183f2679c8ab5abc6c83dca2040d34332291b1be55db0a6a")
@@ -194,7 +194,7 @@ final class AppModel: ObservableObject {
         }
         session.start()
         savedKeyCount = keyStore.count()
-        log("miosflasher iOS v1.6.3 初始化完成")
+        log("miosflasher iOS v1.6.5 初始化完成")
         log(AppModel.hasBundledMios
             ? "内置固件 #1: mios-tft.bin (\(AppModel.miosAsset.expectedSize) B)"
             : "未内置 mios-tft.bin，请从本地导入固件")
@@ -518,7 +518,7 @@ final class AppModel: ObservableObject {
         switch choice {
         case .mios:
             let data = try loadBundled(AppModel.miosAsset)
-            return (data, "米系 mios-tft v1.6.3")
+            return (data, "米系 mios-tft v1.6.5")
         case .stock:
             let data = try loadBundled(AppModel.stockAsset)
             return (data, "原厂 2.5.15 回滚包")
